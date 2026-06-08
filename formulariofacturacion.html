@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Facturación - Happy Smile Co</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Poppins", sans-serif;
+            background-color: #E7F3FE;
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+        }
+        header { 
+            color: #054B70; background-color: rgb(231, 243, 254);
+            padding: 40px 20px; text-align: center; width: 100%; position: relative;
+        }
+        header h1 { margin: 0; font-size: 45px; }
+        header img { position: absolute; top: 20px; left: 5%; width: 120px; height: auto; }
+        
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: center; vertical-align: middle; height: 60px; font-size: 13px; }
+        thead { background-color: #054B70; color: white; }
+        table { margin-top: 20px; margin-bottom: 50px; width: 98%; max-width: 1600px; background-color: white; }
+        
+        nav { text-align: center; width: 100%; background: #BBE5FC; padding: 15px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        nav a { color: #000000; text-decoration: none; margin: 0 15px; font-size: 18px; font-weight: bold; }
+        
+        .form-container { max-width: 500px; width: 100%; background: white; padding: 60px; border-radius: 12px; box-shadow: 0 8px 24px #BBE5FC; border-top: 6px solid #BBE5FC; margin-top: 30px; }
+        .form-group { margin-bottom: 22px; }
+        input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="time"] { width: 100%; padding: 12px; border: 1px solid #F2F9FF; border-radius: 6px; font-family: "Poppins", sans-serif; font-size: 14px; background-color: #BBE5FC; color: #333; }
+        
+        .btn-submit { background-color: #BBE5FC; color: black; border: none; padding: 14px 15px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; font-family: "Poppins", sans-serif; }
+        .btn-submit:hover { background-color: #054B70; color: white; }
+        .btn-back { display: inline-block; text-align: center; margin-top: 25px; margin-bottom: 40px; color: #888; text-decoration: none; font-size: 14px; font-weight: 500; }
+        .btn-back:hover { color: #054B70; }
+        main { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        
+        .btn-edit { background-color: #BBE5FC; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; margin-right: 5px;}
+        .btn-delete { background-color: #054B70; color: white; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+
+        .search-container { width: 95%; max-width: 1600px; margin-top: 40px; display: flex; flex-direction: column; }
+        .search-container label { font-weight: bold; color: #054B70; margin-bottom: 8px; }
+        .search-input { width: 100%; max-width: 400px; padding: 12px; border: 2px solid #054B70; border-radius: 6px; font-family: "Poppins", sans-serif; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="logo1.png" alt="Logo Happy Smile">
+    <h1>Happy Smile Co</h1>
+    <h3>Alta de facturación</h3>
+</header>
+
+<nav>
+    <a href="index.html">Inicio</a>
+    <a href="formulariopacientes.html">Pacientes</a>
+    <a href="formulariopersonal.html">Personal</a>
+    <a href="formulariocitas.html">Citas</a>
+    <a href="formulariofacturacion.html">Facturación</a>
+</nav>
+
+<main>
+    <div class="form-container">
+        <input type="hidden" id="id_mongo_edicion" value="">
+
+        <form id="formularioFacturacion" onsubmit="event.preventDefault(); procesarFactura();">
+            <div class="form-group">
+                <label>RFC Emisor:</label>
+                <input type="text" id="rfc_emisor" required>
+            </div>
+       
+            <div class="form-group">
+                <label>Dirección Emisor:</label>
+                <input type="text" id="direccion_emisor" required>
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono:</label>
+                <input type="text" id="telefono" required>
+            </div>
+
+            <div class="form-group">
+                <label>e-mail:</label>
+                <input type="email" id="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Nombre Receptor:</label>
+                <input type="text" id="nombre_receptor" required>
+            </div>
+
+            <div class="form-group">
+                <label>RFC Receptor:</label>
+                <input type="text" id="rfc_receptor" required>
+            </div>
+
+            <div class="form-group">
+                <label>Uso CFDI:</label>
+                <input type="text" id="uso_cfdi" required>
+            </div>
+
+            <div class="form-group">
+                <label>Dirección Receptor:</label>
+                <input type="text" id="direccion_receptor">
+            </div>
+
+            <div class="form-group">
+                <label>Folio Fiscal:</label>
+                <input type="text" id="folio_fiscal" required>
+            </div>
+
+            <div class="form-group">
+                <label>No. de serie:</label>
+                <input type="text" id="no_serie" required>
+            </div>
+
+            <div class="form-group">
+                <label>Lugar:</label>
+                <input type="text" id="lugar" required>
+            </div>
+
+            <div class="form-group">
+                <label>Fecha:</label>
+                <input type="date" id="fecha" required>
+            </div>
+
+            <div class="form-group">
+                <label>Hora:</label>
+                <input type="time" id="hora" required>
+            </div>
+
+            <div class="form-group">
+                <label>Efecto:</label>
+                <input type="text" id="efecto" required>
+            </div>
+
+            <div class="form-group">
+                <label>Serie:</label>
+                <input type="text" id="serie" required>
+            </div>
+
+            <div class="form-group">
+                <label>Régimen Fiscal:</label>
+                <input type="number" id="regimen_fiscal" required>
+            </div>
+
+            <button type="submit" id="btnFormulario" class="btn-submit">Dar de alta nueva factura</button>
+        </form>
+    </div>
+
+    <div class="search-container">
+        <label for="buscarFactura">🔎 Buscar factura:</label>
+        <input type="text" id="buscarFactura" class="search-input" placeholder="Buscar por Folio o Receptor..." oninput="filtrarFacturas()">
+    </div>
+
+    <table id="miTablaFacturacion">   
+        <thead> 
+            <tr>
+                <th>Folio</th>
+                <th>RFC Emisor</th>
+                <th>Dirección Emisor</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Nombre Receptor</th>
+                <th>RFC Receptor</th>
+                <th>Uso CFDI</th>
+                <th>Folio Fiscal</th>
+                <th>No. Serie</th>
+                <th>Lugar</th>
+                <th>Fecha/Hora</th>
+                <th>Efecto</th>
+                <th>Serie</th>
+                <th>Régimen</th>
+                <th>Acciones</th> 
+            </tr>   
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+    </table>
+
+    <a href="index.html" class="btn-back"> Volver al Inicio</a>
+</main>
+
+<script>
+let facturasGlobales = [];
+
+window.onload = function() {
+    cargarFacturas();
+};
+
+async function cargarFacturas() {
+    try {
+        const respuesta = await fetch('/api/formulariofacturacion');
+        if (respuesta.ok) {
+            facturasGlobales = await respuesta.json();
+            mostrarFacturasEnTabla(facturasGlobales);
+        }
+    } catch (error) {
+        console.error("Error al cargar facturas:", error);
+    }
+}
+
+function mostrarFacturasEnTabla(listaFacturas) {
+    let cuerpoTabla = document.getElementById("cuerpoTabla");
+    cuerpoTabla.innerHTML = ""; 
+
+    listaFacturas.forEach(factura => {
+        let nuevaFila = document.createElement("tr");
+        nuevaFila.innerHTML = `
+            <td><strong>${factura.folio}</strong></td>
+            <td>${factura.rfc_emisor}</td>
+            <td>${factura.direccion_emisor}</td>
+            <td>${factura.telefono}</td>
+            <td>${factura.email}</td>
+            <td>${factura.nombre_receptor}</td>
+            <td>${factura.rfc_receptor}</td>
+            <td>${factura.uso_cfdi}</td>
+            <td>${factura.folio_fiscal}</td>
+            <td>${factura.no_serie}</td>
+            <td>${factura.lugar}</td>
+            <td>${factura.fecha} - ${factura.hora}</td>
+            <td>${factura.efecto}</td>
+            <td>${factura.serie}</td>
+            <td>${factura.regimen_fiscal}</td>
+            <td>
+                <button class="btn-edit" onclick="prepararEdicion('${factura._id}')">Editar</button>
+                <button class="btn-delete" onclick="eliminarFactura('${factura._id}')">Eliminar</button>
+            </td>
+        `;
+        cuerpoTabla.appendChild(nuevaFila);
+    });
+}
+
+function filtrarFacturas() {
+    const textoBusqueda = document.getElementById("buscarFactura").value.toLowerCase();
+
+    const facturasFiltradas = facturasGlobales.filter(factura => {
+        const receptorCoincide = factura.nombre_receptor.toLowerCase().includes(textoBusqueda);
+        const folioCoincide = factura.folio ? factura.folio.toString().includes(textoBusqueda) : false;
+        
+        return receptorCoincide || folioCoincide;
+    });
+
+    mostrarFacturasEnTabla(facturasFiltradas);
+}
+
+async function procesarFactura() {
+    const idMongo = document.getElementById("id_mongo_edicion").value;
+
+    const datosFactura = {
+        rfc_emisor: document.getElementById("rfc_emisor").value,
+        direccion_emisor: document.getElementById("direccion_emisor").value,
+        telefono: document.getElementById("telefono").value,
+        email: document.getElementById("email").value,
+        nombre_receptor: document.getElementById("nombre_receptor").value,
+        rfc_receptor: document.getElementById("rfc_receptor").value,
+        uso_cfdi: document.getElementById("uso_cfdi").value,
+        direccion_receptor: document.getElementById("direccion_receptor").value,
+        folio_fiscal: document.getElementById("folio_fiscal").value,
+        no_serie: document.getElementById("no_serie").value,
+        lugar: document.getElementById("lugar").value,
+        fecha: document.getElementById("fecha").value,
+        hora: document.getElementById("hora").value,
+        efecto: document.getElementById("efecto").value,
+        serie: document.getElementById("serie").value,
+        regimen_fiscal: document.getElementById("regimen_fiscal").value
+    };
+
+    let url = '/api/formulariofacturacion';
+    let metodo = 'POST';
+
+    if (idMongo !== "") {
+        url = `/api/formulariofacturacion/${idMongo}`;
+        metodo = 'PUT';
+    }
+
+    try {
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosFactura)
+        });
+        
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            limpiarFormulario();
+            document.getElementById("buscarFactura").value = "";
+            cargarFacturas();
+            alert("✅ " + resultado.mensaje);
+        } else {
+            alert("❌ Error: " + resultado.error);
+        }
+    } catch (error) {
+        alert("Error de conexión con el servidor");
+    }
+}
+
+function prepararEdicion(idMongo) {
+    const factura = facturasGlobales.find(f => f._id === idMongo);
+    if (!factura) return;
+
+    document.getElementById("id_mongo_edicion").value = factura._id;
+    document.getElementById("rfc_emisor").value = factura.rfc_emisor;
+    document.getElementById("direccion_emisor").value = factura.direccion_emisor;
+    document.getElementById("telefono").value = factura.telefono;
+    document.getElementById("email").value = factura.email;
+    document.getElementById("nombre_receptor").value = factura.nombre_receptor;
+    document.getElementById("rfc_receptor").value = factura.rfc_receptor;
+    document.getElementById("uso_cfdi").value = factura.uso_cfdi;
+    document.getElementById("direccion_receptor").value = factura.direccion_receptor || "";
+    document.getElementById("folio_fiscal").value = factura.folio_fiscal;
+    document.getElementById("no_serie").value = factura.no_serie;
+    document.getElementById("lugar").value = factura.lugar;
+    document.getElementById("fecha").value = factura.fecha;
+    document.getElementById("hora").value = factura.hora;
+    document.getElementById("efecto").value = factura.efecto;
+    document.getElementById("serie").value = factura.serie;
+    document.getElementById("regimen_fiscal").value = factura.regimen_fiscal;
+
+    document.getElementById("btnFormulario").innerText = "Guardar Cambios de Factura";
+    document.getElementById("rfc_emisor").focus();
+}
+
+async function eliminarFactura(idMongo) {
+    if (!confirm("¿Seguro que deseas eliminar este registro de facturación?")) return;
+
+    try {
+        const respuesta = await fetch(`/api/formulariofacturacion/${idMongo}`, {
+            method: 'DELETE'
+        });
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("buscarFactura").value = "";
+            cargarFacturas();
+            alert("🗑️ " + resultado.mensaje);
+        } else {
+            alert("❌ No se pudo eliminar: " + resultado.error);
+        }
+    } catch (error) {
+        alert("Error de conexión al intentar eliminar");
+    }
+}
+
+function limpiarFormulario() {
+    document.getElementById("id_mongo_edicion").value = "";
+    document.getElementById("formularioFacturacion").reset();
+    document.getElementById("btnFormulario").innerText = "Dar de alta nueva factura";
+}
+</script>
+</body>
+</html>

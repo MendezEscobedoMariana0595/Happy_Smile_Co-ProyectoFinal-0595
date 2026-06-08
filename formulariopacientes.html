@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta de Pacientes - Happy Smile Co</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Poppins", sans-serif;
+            background-color: #E7F3FE;
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+        }
+        header { 
+            color: #054B70; background-color: rgb(231, 243, 254);
+            padding: 40px 20px; text-align: center; width: 100%; position: relative;
+        }
+        header h1 { 
+            margin: 0; font-size: 45px; 
+        }
+        header img { 
+            position: absolute; top: 20px; left: 5%; width: 120px; height: auto; }
+
+        table, th, td { 
+            border: 1px solid black; border-collapse: collapse; 
+        }
+        th, td { 
+            padding: 10px; text-align: center; vertical-align: middle; height: 60px; 
+        }
+        thead { 
+            background-color: #054B70; color: white; 
+        }
+        table { 
+            margin-top: 20px; margin-bottom: 50px; width: 95%; max-width: 1300px; background-color: white; 
+        }
+        nav { 
+            text-align: center; width: 100%; background: #BBE5FC; padding: 15px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        }
+        nav a { 
+            color: #000000; text-decoration: none; margin: 0 15px; font-size: 18px; font-weight: bold; 
+        }
+        .form-container { 
+            max-width: 500px; width: 100%; background: white; padding: 60px; border-radius: 12px; box-shadow: 0 8px 24px #BBE5FC; border-top: 6px solid #BBE5FC; margin-top: 30px; 
+        }
+        .form-group { margin-bottom: 22px; }
+        input[type="text"], input[type="number"], input[type="date"], input[type="email"]{ width: 100%; padding: 12px; border: 1px solid #F2F9FF; border-radius: 6px; background-color: #BBE5FC; color: #333; }
+        .btn-submit { background-color: #BBE5FC; color: black; border: none; padding: 14px 15px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-submit:hover { background-color: #054B70; color: white; }
+        .btn-back { display: inline-block; text-align: center; margin-top: 25px; margin-bottom: 40px; color: #888; text-decoration: none; font-size: 14px; font-weight: 500; }
+        .btn-back:hover { color: #054B70; }
+        main { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        
+        .btn-edit { background-color: #BBE5FC; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; margin-right: 5px;}
+        .btn-delete { background-color: #054B70; color: white; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+
+        .search-container {
+            width: 95%;
+            max-width: 1300px;
+            margin-top: 40px;
+            display: flex;
+            flex-direction: column;
+        }
+        .search-container label {
+            font-weight: bold;
+            color: #054B70;
+            margin-bottom: 8px;
+        }
+        .search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px;
+            border: 2px solid #054B70;
+            border-radius: 6px;
+            font-family: "Poppins", sans-serif;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="logo1.png" alt="Logo Happy Smile">
+    <h1>Happy Smile Co</h1>
+    <h3>Pacientes</h3>
+</header>
+
+<nav>
+    <a href="index.html">Inicio</a>
+    <a href="formulariopacientes.html">Pacientes</a>
+    <a href="formulariopersonal.html">Personal</a>
+    <a href="formulariocitas.html">Citas</a>
+    <a href="formulariofacturacion.html">Facturación</a>
+</nav>
+
+<main>
+    <div class="form-container">
+        <input type="hidden" id="id_mongo_edicion" value="">
+
+        <form id="formularioPaciente" onsubmit="event.preventDefault(); procesarPaciente();">
+            <div class="form-group">
+                <label>Nombre completo:</label>
+                <input type="text" id="nombre" required>
+            </div>
+            <div class="form-group">
+                <label>Fecha de Nacimiento:</label>
+                <input type="date" id="fecha_nac" required>
+            </div>
+            <div class="form-group">
+                <label>Género:</label>
+                <input type="text" id="género" placeholder="Ej: Femenino" required>
+            </div>
+            <div class="form-group">
+                <label>Tipo de sangre:</label>
+                <input type="text" id="tipo_sangre" placeholder="Ej: O+" required>
+            </div>
+            <div class="form-group">
+                <label>Teléfono:</label>
+                <input type="text" id="telefono" placeholder="Ej: 656 777" required>
+            </div>
+            <div class="form-group">
+                <label>e-mail:</label>
+                <input type="email" id="email" placeholder="Ej. nombre@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label>Alergias:</label>
+                <input type="text" id="Alergias" placeholder="Ej: Paracetamol" required>
+            </div>
+            <div class="form-group">
+                <label>Peso:</label>
+                <input type="text" id="peso" placeholder="Ej: 55kg" required>
+            </div>
+            <div class="form-group">
+                <label>Estatura:</label>
+                <input type="text" id="estatura" placeholder="Ej: 1.60m" required>
+            </div>
+            <div class="form-group">
+                <label>Contacto de emergencia:</label>
+                <input type="text" id="contacto_emergencia" placeholder="Ej: 656 888" required>
+            </div>
+
+            <button type="submit" id="btnFormulario" class="btn-submit">Dar de alta al Paciente</button>
+        </form>
+    </div>
+
+    <div class="search-container">
+        <label for="buscarPaciente">Buscar paciente:</label>
+        <input type="text" id="buscarPaciente" class="search-input" placeholder="Escribe el nombre o ID..." oninput="filtrarPacientes()">
+    </div>
+
+    <table id="miTablaPacientes">   
+        <thead> 
+            <tr>
+                <th>ID Paciente</th>
+                <th>Nombre</th>
+                <th>Fecha de Nacimiento</th>
+                <th>Género</th>
+                <th>Tipo de Sangre</th>
+                <th>Teléfono</th>
+                <th>Email</th>
+                <th>Alergias</th>
+                <th>Peso</th>
+                <th>Estatura</th>
+                <th>Contacto de Emergencia</th> 
+                <th>Acciones</th> 
+            </tr>   
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+    </table>
+
+    <a href="index.html" class="btn-back"> Volver al Inicio</a>
+</main>
+
+<script>
+let pacientesGlobales = [];
+
+window.onload = function() {
+    cargarPacientes();
+};
+
+async function cargarPacientes() {
+    try {
+        const respuesta = await fetch('/api/formulariopacientes');
+        if (respuesta.ok) {
+            pacientesGlobales = await respuesta.json();
+            mostrarPacientesEnTabla(pacientesGlobales);
+        }
+    } catch (error) {
+        console.error("Error al cargar registros:", error);
+    }
+}
+
+function mostrarPacientesEnTabla(listaPacientes) {
+    let cuerpoTabla = document.getElementById("cuerpoTabla");
+    cuerpoTabla.innerHTML = ""; 
+
+    listaPacientes.forEach(paciente => {
+        let nuevaFila = document.createElement("tr");
+        nuevaFila.innerHTML = `
+            <td>${paciente.id_paciente}</td>
+            <td>${paciente.nombre}</td>
+            <td>${paciente.fecha_nac}</td>
+            <td>${paciente.género}</td>
+            <td>${paciente.tipo_sangre}</td>
+            <td>${paciente.telefono}</td>
+            <td>${paciente.email}</td>
+            <td>${paciente.Alergias}</td>
+            <td>${paciente.peso}</td>
+            <td>${paciente.estatura}</td>
+            <td>${paciente.contacto_emergencia}</td>
+            <td>
+                <button class="btn-edit" onclick="prepararEdicion('${paciente._id}')">Editar</button>
+                <button class="btn-delete" onclick="eliminarPaciente('${paciente._id}')">Eliminar</button>
+            </td>
+        `;
+        cuerpoTabla.appendChild(nuevaFila);
+    });
+}
+
+function filtrarPacientes() {
+    const textoBusqueda = document.getElementById("buscarPaciente").value.toLowerCase();
+
+    const pacientesFiltrados = pacientesGlobales.filter(paciente => {
+        const nombreCoincide = paciente.nombre.toLowerCase().includes(textoBusqueda);
+        const idCoincide = paciente.id_paciente.toString().includes(textoBusqueda);
+        
+        return nombreCoincide || idCoincide;
+    });
+
+    mostrarPacientesEnTabla(pacientesFiltrados);
+}
+
+async function procesarPaciente() {
+    const idMongo = document.getElementById("id_mongo_edicion").value;
+
+    const datosPaciente = {
+        nombre: document.getElementById("nombre").value,
+        fecha_nac: document.getElementById("fecha_nac").value,
+        género: document.getElementById("género").value,
+        tipo_sangre: document.getElementById("tipo_sangre").value,
+        telefono: document.getElementById("telefono").value,
+        email: document.getElementById("email").value,
+        Alergias: document.getElementById("Alergias").value,
+        peso: document.getElementById("peso").value,
+        estatura: document.getElementById("estatura").value,
+        contacto_emergencia: document.getElementById("contacto_emergencia").value
+    };
+
+    let url = '/api/formulariopacientes';
+    let metodo = 'POST';
+
+    if (idMongo !== "") {
+        url = `/api/formulariopacientes/${idMongo}`;
+        metodo = 'PUT';
+    }
+
+    try {
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosPaciente)
+        });
+        
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            limpiarFormulario();
+            document.getElementById("buscarPaciente").value = "";
+            cargarPacientes();
+            alert("✅ " + resultado.mensaje);
+        } else {
+            alert("❌ Error: " + resultado.error);
+        }
+    } catch (error) {
+        alert("Error de conexión con el servidor");
+    }
+}
+
+function prepararEdicion(idMongo) {
+    const paciente = pacientesGlobales.find(p => p._id === idMongo);
+    if (!paciente) return;
+
+    document.getElementById("id_mongo_edicion").value = paciente._id;
+    document.getElementById("nombre").value = paciente.nombre;
+    document.getElementById("fecha_nac").value = paciente.fecha_nac;
+    document.getElementById("género").value = paciente.género;
+    document.getElementById("tipo_sangre").value = paciente.tipo_sangre;
+    document.getElementById("telefono").value = paciente.telefono;
+    document.getElementById("email").value = paciente.email;
+    document.getElementById("Alergias").value = paciente.Alergias;
+    document.getElementById("peso").value = paciente.peso;
+    document.getElementById("estatura").value = paciente.estatura;
+    document.getElementById("contacto_emergencia").value = paciente.contacto_emergencia;
+
+    document.getElementById("btnFormulario").innerText = "Guardar Cambios del Paciente";
+    document.getElementById("nombre").focus();
+}
+
+async function eliminarPaciente(idMongo) {
+    if (!confirm("¿Seguro que deseas eliminar este paciente?")) return;
+
+    try {
+        const respuesta = await fetch(`/api/formulariopacientes/${idMongo}`, {
+            method: 'DELETE'
+        });
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("buscarPaciente").value = "";
+            cargarPacientes();
+            alert("🗑️ " + resultado.mensaje);
+        } else {
+            alert("No se pudo eliminar: " + resultado.error);
+        }
+    } catch (error) {
+        alert("Error de conexión al intentar eliminar");
+    }
+}
+
+function limpiarFormulario() {
+    document.getElementById("id_mongo_edicion").value = "";
+    document.getElementById("formularioPaciente").reset();
+    document.getElementById("btnFormulario").innerText = "Dar de alta al Paciente";
+}
+</script>
+</body>
+</html>

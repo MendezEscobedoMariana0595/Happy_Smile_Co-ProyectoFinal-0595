@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta de Cita - Happy Smile Co</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Poppins", sans-serif;
+            background-color: #E7F3FE;
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+        }
+        header { 
+            color: #054B70; background-color: rgb(231, 243, 254);
+            padding: 40px 20px; text-align: center; width: 100%; position: relative;
+        }
+        header h1 { margin: 0; font-size: 45px; }
+        header img { position: absolute; top: 20px; left: 5%; width: 120px; height: auto; }
+        
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: center; vertical-align: middle; height: 60px; font-size: 13px; }
+        thead { background-color: #054B70; color: white; }
+        table { margin-top: 20px; margin-bottom: 50px; width: 98%; max-width: 1200px; background-color: white; }
+        
+        nav { text-align: center; width: 100%; background: #BBE5FC; padding: 15px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        nav a { color: #000000; text-decoration: none; margin: 0 15px; font-size: 18px; font-weight: bold; }
+        
+        .form-container { max-width: 500px; width: 100%; background: white; padding: 60px; border-radius: 12px; box-shadow: 0 8px 24px #BBE5FC; border-top: 6px solid #BBE5FC; margin-top: 30px; }
+        .form-group { margin-bottom: 22px; }
+        input[type="text"], input[type="number"], input[type="date"], input[type="datetime-local"] { width: 100%; padding: 12px; border: 1px solid #F2F9FF; border-radius: 6px; font-family: "Poppins", sans-serif; font-size: 14px; background-color: #BBE5FC; color: #333; }
+        
+        .btn-submit { background-color: #BBE5FC; color: black; border: none; padding: 14px 15px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; font-family: "Poppins", sans-serif; }
+        .btn-submit:hover { background-color: #054B70; color: white; }
+        .btn-back { display: inline-block; text-align: center; margin-top: 25px; margin-bottom: 40px; color: #888; text-decoration: none; font-size: 14px; font-weight: 500; }
+        .btn-back:hover { color: #054B70; }
+        main { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        
+        .btn-edit { background-color: #BBE5FC; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; margin-right: 5px;}
+        .btn-delete { background-color: #054B70; color: white; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+
+        .search-container { width: 95%; max-width: 1200px; margin-top: 40px; display: flex; flex-direction: column; }
+        .search-container label { font-weight: bold; color: #054B70; margin-bottom: 8px; }
+        .search-input { width: 100%; max-width: 400px; padding: 12px; border: 2px solid #054B70; border-radius: 6px; font-family: "Poppins", sans-serif; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="logo1.png" alt="Logo Happy Smile">
+    <h1>Happy Smile Co</h1>
+    <h3>Alta de Citas</h3>
+</header>
+
+<nav>
+    <a href="index.html">Inicio</a>
+    <a href="formulariopacientes.html">Pacientes</a>
+    <a href="formulariopersonal.html">Personal</a>
+    <a href="formulariocitas.html">Citas</a>
+    <a href="formulariofacturacion.html">Facturación</a>
+</nav>
+
+<main>
+    <div class="form-container">
+        <input type="hidden" id="id_mongo_edicion" value="">
+
+        <form id="formularioCitas" onsubmit="event.preventDefault(); procesarCita();">
+            <div class="form-group">
+                <label>Fecha y Hora:</label>
+                <input type="datetime-local" id="fecha_hora" required>
+            </div>
+
+            <div class="form-group">
+                <label>Paciente:</label>
+                <input type="text" id="paciente" required>
+            </div>
+
+            <div class="form-group">
+                <label>Dentista:</label>
+                <input type="text" id="dentista" required>
+            </div>
+
+            <div class="form-group">
+                <label>Motivo:</label>
+                <input type="text" id="motivo" placeholder="Ej: Endodoncia" required>
+            </div>
+
+            <div class="form-group">
+                <label>Sala:</label>
+                <input type="number" id="sala" required>
+            </div>
+            <button type="submit" id="btnFormulario" class="btn-submit">Dar de alta nueva cita</button>
+        </form>
+    </div>
+
+    <div class="search-container">
+        <label for="buscarCita">🔎 Buscar cita:</label>
+        <input type="text" id="buscarCita" class="search-input" placeholder="Buscar por Paciente o Dentista..." oninput="filtrarCitas()">
+    </div>
+
+    <table id="miTablaCitas">   
+        <thead> 
+            <tr>
+                <th>ID Cita</th>
+                <th>Fecha y Hora</th>
+                <th>Paciente</th>
+                <th>Dentista</th>
+                <th>Motivo</th>
+                <th>Sala</th>
+                <th>Acciones</th> 
+            </tr>   
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+    </table>
+
+    <a href="index.html" class="btn-back"> Volver al Inicio</a>
+</main>
+
+<script>
+let citasGlobales = [];
+
+window.onload = function() {
+    cargarCitas();
+};
+
+async function cargarCitas() {
+    try {
+        const respuesta = await fetch('/api/formulariocitas');
+        if (respuesta.ok) {
+            citasGlobales = await respuesta.json();
+            mostrarCitasEnTabla(citasGlobales);
+        }
+    } catch (error) {
+        console.error("Error al cargar citas:", error);
+    }
+}
+
+function mostrarCitasEnTabla(listaCitas) {
+    let cuerpoTabla = document.getElementById("cuerpoTabla");
+    cuerpoTabla.innerHTML = ""; 
+
+    listaCitas.forEach(cita => {
+        let nuevaFila = document.createElement("tr");
+        nuevaFila.innerHTML = `
+            <td><strong>${cita.id_cita}</strong></td>
+            <td>${cita.fecha_hora}</td>
+            <td>${cita.paciente}</td>
+            <td>${cita.dentista}</td>
+            <td>${cita.motivo}</td>
+            <td>${cita.sala}</td>
+            <td>
+                <button class="btn-edit" onclick="prepararEdicion('${cita._id}')">Editar</button>
+                <button class="btn-delete" onclick="eliminarCita('${cita._id}')">Eliminar</button>
+            </td>
+        `;
+        cuerpoTabla.appendChild(nuevaFila);
+    });
+}
+
+function filtrarCitas() {
+    const textoBusqueda = document.getElementById("buscarCita").value.toLowerCase();
+
+    const citasFiltradas = citasGlobales.filter(cita => {
+        const pacienteCoincide = cita.paciente.toLowerCase().includes(textoBusqueda);
+        const dentistaCoincide = cita.dentista.toLowerCase().includes(textoBusqueda);
+        
+        return pacienteCoincide || dentistaCoincide;
+    });
+
+    mostrarCitasEnTabla(citasFiltradas);
+}
+
+async function procesarCita() {
+    const idMongo = document.getElementById("id_mongo_edicion").value;
+
+    const datosCita = {
+        fecha_hora: document.getElementById("fecha_hora").value,
+        paciente: document.getElementById("paciente").value,
+        dentista: document.getElementById("dentista").value,
+        motivo: document.getElementById("motivo").value,
+        sala: document.getElementById("sala").value
+    };
+
+    let url = '/api/formulariocitas';
+    let metodo = 'POST';
+
+    if (idMongo !== "") {
+        url = `/api/formulariocitas/${idMongo}`;
+        metodo = 'PUT';
+    }
+
+    try {
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosCita)
+        });
+        
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            limpiarFormulario();
+            document.getElementById("buscarCita").value = "";
+            cargarCitas();
+            alert("✅ " + resultado.mensaje);
+        } else {
+            alert("❌ Error: " + resultado.error);
+        }
+    } catch (error) {
+        alert("Error de conexión con el servidor");
+    }
+}
+
+function prepararEdicion(idMongo) {
+    const cita = citasGlobales.find(c => c._id === idMongo);
+    if (!cita) return;
+
+    document.getElementById("id_mongo_edicion").value = cita._id;
+    document.getElementById("fecha_hora").value = cita.fecha_hora;
+    document.getElementById("paciente").value = cita.paciente;
+    document.getElementById("dentista").value = cita.dentista;
+    document.getElementById("motivo").value = cita.motivo;
+    document.getElementById("sala").value = cita.sala;
+
+    document.getElementById("btnFormulario").innerText = "Guardar Cambios de Cita";
+    document.getElementById("fecha_hora").focus();
+}
+
+async function eliminarCita(idMongo) {
+    if (!confirm("¿Seguro que deseas eliminar esta cita?")) return;
+
+    try {
+        const respuesta = await fetch(`/api/formulariocitas/${idMongo}`, {
+            method: 'DELETE'
+        });
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("buscarCita").value = "";
+            cargarCitas();
+            alert("🗑️ " + resultado.mensaje);
+        } else {
+            alert("❌ No se pudo eliminar: " + resultado.error);
+        }
+    } catch (error) {
+        alert("Error de conexión al intentar eliminar");
+    }
+}
+
+function limpiarFormulario() {
+    document.getElementById("id_mongo_edicion").value = "";
+    document.getElementById("formularioCitas").reset();
+    document.getElementById("btnFormulario").innerText = "Dar de alta nueva cita";
+}
+</script>
+</body>
+</html>

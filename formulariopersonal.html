@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alta de Personal - Happy Smile Co</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Poppins", sans-serif;
+            background-color: #E7F3FE;
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+        }
+        header { 
+            color: #054B70; background-color: rgb(231, 243, 254);
+            padding: 40px 20px; text-align: center; width: 100%; position: relative;
+        }
+        header h1 { margin: 0; font-size: 45px; }
+        header img { position: absolute; top: 20px; left: 5%; width: 120px; height: auto; }
+        
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: center; vertical-align: middle; height: 60px; }
+        thead { background-color: #054B70; color: white; }
+        table { margin-top: 20px; margin-bottom: 50px; width: 95%; max-width: 1400px; background-color: white; }
+        
+        nav { text-align: center; width: 100%; background: #BBE5FC; padding: 15px 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        nav a { color: #000000; text-decoration: none; margin: 0 15px; font-size: 18px; font-weight: bold; }
+        
+        .form-container { max-width: 500px; width: 100%; background: white; padding: 60px; border-radius: 12px; box-shadow: 0 8px 24px #BBE5FC; border-top: 6px solid #BBE5FC; margin-top: 30px; }
+        .form-group { margin-bottom: 22px; }
+        input[type="text"], input[type="number"], input[type="date"] { width: 100%; padding: 12px; border: 1px solid #F2F9FF; border-radius: 6px; font-family: "Poppins", sans-serif; font-size: 14px; background-color: #BBE5FC; color: #333; }
+        
+        .btn-submit { background-color: #BBE5FC; color: black; border: none; padding: 14px 15px; width: 100%; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; font-family: "Poppins", sans-serif; }
+        .btn-submit:hover { background-color: #054B70; color: white; }
+        .btn-back { display: inline-block; text-align: center; margin-top: 25px; margin-bottom: 40px; color: #888; text-decoration: none; font-size: 14px; font-weight: 500; }
+        .btn-back:hover { color: #054B70; }
+        main { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        
+        .btn-edit { background-color: #BBE5FC; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; margin-right: 5px;}
+        .btn-delete { background-color: #054B70; color: white; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+
+        .search-container { width: 95%; max-width: 1400px; margin-top: 40px; display: flex; flex-direction: column; }
+        .search-container label { font-weight: bold; color: #054B70; margin-bottom: 8px; }
+        .search-input { width: 100%; max-width: 400px; padding: 12px; border: 2px solid #054B70; border-radius: 6px; font-family: "Poppins", sans-serif; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="logo1.png" alt="Logo Happy Smile">
+    <h1>Happy Smile Co</h1>
+    <h3>Alta de personal</h3>
+</header>
+
+<nav>
+    <a href="index.html">Inicio</a>
+    <a href="formulariopacientes.html">Pacientes</a>
+    <a href="formularioppersonal.html">Personal</a>
+    <a href="formulariocitas.html">Citas</a>
+    <a href="formulariofacturacion.html">Facturación</a>
+</nav>
+
+<main>
+    <div class="form-container">
+        <input type="hidden" id="id_mongo_edicion" value="">
+
+        <form id="formularioPersonal" onsubmit="event.preventDefault(); procesarPersonal();">
+            <div class="form-group">
+                <label>Nombre completo:</label>
+                <input type="text" id="nombre_com" required>
+            </div>
+
+            <div class="form-group">
+                <label>Puesto:</label>
+                <input type="text" id="puesto" required>
+            </div>
+
+            <div class="form-group">
+                <label>Horario de entrada:</label>
+                <input type="text" id="horario_entrada" placeholder="Ej: 7:00am" required>
+            </div>
+
+            <div class="form-group">
+                <label>Horario de salida:</label>
+                <input type="text" id="horario_salida" placeholder="Ej: 2:00pm" required>
+            </div>
+
+            <div class="form-group">
+                <label>Sueldo:</label>
+                <input type="number" id="sueldo" placeholder="Ej: 12000" required>
+            </div>
+
+            <div class="form-group">
+                <label>Comisiones:</label>
+                <input type="text" id="comisiones" placeholder="Ej. 5% por tratamiento">
+            </div>
+
+            <div class="form-group">
+                <label>RFC:</label>
+                <input type="text" id="rfc" placeholder="Ej: OKHG098675465" required>
+            </div>
+
+            <div class="form-group">
+                <label>Cédula profesional:</label>
+                <input type="number" id="cedula" placeholder="Ej: 7766554" required>
+            </div>
+
+            <div class="form-group">
+                <label>Dirección:</label>
+                <input type="text" id="direccion" placeholder="Ej: Calle Fresa #5412" required>
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono:</label>
+                <input type="number" id="telefono" placeholder="Ej: 656 999" required>
+            </div>
+
+            <div class="form-group">
+                <label>Disponibilidad:</label>
+                <input type="text" id="disponibilidad" placeholder="Ej: Lunes - Viernes (7:00am - 2:00pm)" required>
+            </div>
+
+            <button type="submit" id="btnFormulario" class="btn-submit">Dar de alta nuevo personal</button>
+        </form>
+    </div>
+
+    <div class="search-container">
+        <label for="buscarPersonal">🔎 Buscar personal:</label>
+        <input type="text" id="buscarPersonal" class="search-input" placeholder="Escribe el nombre o ID..." oninput="filtrarPersonal()">
+    </div>
+
+    <table id="miTablaPersonal">   
+        <thead> 
+            <tr>
+                <th>ID Empleado</th>
+                <th>Nombre</th>
+                <th>Puesto</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Sueldo</th>
+                <th>Comisiones</th>
+                <th>RFC</th>
+                <th>Cédula</th>
+                <th>Dirección</th>
+                <th>Teléfono</th>
+                <th>Disponibilidad</th>
+                <th>Acciones</th> 
+            </tr>   
+        </thead>
+        <tbody id="cuerpoTabla"></tbody>
+    </table>
+
+    <a href="index.html" class="btn-back"> Volver al Inicio</a>
+</main>
+
+<script>
+let personalGlobal = [];
+
+window.onload = function() {
+    cargarPersonal();
+};
+
+async function cargarPersonal() {
+    try {
+        const respuesta = await fetch('/api/formulariopersonal');
+        if (respuesta.ok) {
+            personalGlobal = await respuesta.json();
+            mostrarPersonalEnTabla(personalGlobal);
+        }
+    } catch (error) {
+        console.error("Error al cargar los registros de personal:", error);
+    }
+}
+
+function mostrarPersonalEnTabla(listaPersonal) {
+    let cuerpoTabla = document.getElementById("cuerpoTabla");
+    cuerpoTabla.innerHTML = ""; 
+
+    listaPersonal.forEach(empleado => {
+        let nuevaFila = document.createElement("tr");
+        nuevaFila.innerHTML = `
+            <td>${empleado.id_empleado}</td>
+            <td>${empleado.nombre_com}</td>
+            <td>${empleado.puesto}</td>
+            <td>${empleado.horario_entrada}</td>
+            <td>${empleado.horario_salida}</td>
+            <td>$${empleado.sueldo}</td>
+            <td>${empleado.comisiones || 'N/A'}</td>
+            <td>${empleado.rfc}</td>
+            <td>${empleado.cedula}</td>
+            <td>${empleado.direccion}</td>
+            <td>${empleado.telefono}</td>
+            <td>${empleado.disponibilidad}</td>
+            <td>
+                <button class="btn-edit" onclick="prepararEdicion('${empleado._id}')">Editar</button>
+                <button class="btn-delete" onclick="eliminarEmpleado('${empleado._id}')">Eliminar</button>
+            </td>
+        `;
+        cuerpoTabla.appendChild(nuevaFila);
+    });
+}
+
+function filtrarPersonal() {
+    const textoBusqueda = document.getElementById("buscarPersonal").value.toLowerCase();
+
+    const personalFiltrado = personalGlobal.filter(empleado => {
+        const nombreCoincide = empleado.nombre_com.toLowerCase().includes(textoBusqueda);
+        const idCoincide = empleado.id_empleado ? empleado.id_empleado.toString().includes(textoBusqueda) : false;
+        
+        return nombreCoincide || idCoincide;
+    });
+
+    mostrarPersonalEnTabla(personalFiltrado);
+}
+
+async function procesarPersonal() {
+    const idMongo = document.getElementById("id_mongo_edicion").value;
+
+    const datosEmpleado = {
+        nombre_com: document.getElementById("nombre_com").value,
+        puesto: document.getElementById("puesto").value,
+        horario_entrada: document.getElementById("horario_entrada").value,
+        horario_salida: document.getElementById("horario_salida").value,
+        sueldo: document.getElementById("sueldo").value,
+        comisiones: document.getElementById("comisiones").value,
+        rfc: document.getElementById("rfc").value,
+        cedula: document.getElementById("cedula").value,
+        direccion: document.getElementById("direccion").value,
+        telefono: document.getElementById("telefono").value,
+        disponibilidad: document.getElementById("disponibilidad").value
+    };
+
+    let url = '/api/formulariopersonal';
+    let metodo = 'POST';
+
+    if (idMongo !== "") {
+        url = `/api/formulariopersonal/${idMongo}`;
+        metodo = 'PUT';
+    }
+
+    try {
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(datosEmpleado)
+        });
+        
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            limpiarFormulario();
+            document.getElementById("buscarPersonal").value = "";
+            cargarPersonal();
+            alert("✅ " + resultado.mensaje);
+        } else {
+            alert("❌ Error: " + resultado.error);
+        }
+    } catch (error) {
+        alert("Error de conexión con el servidor");
+    }
+}
+
+function prepararEdicion(idMongo) {
+    const empleado = personalGlobal.find(e => e._id === idMongo);
+    if (!empleado) return;
+
+    document.getElementById("id_mongo_edicion").value = empleado._id;
+    document.getElementById("nombre_com").value = empleado.nombre_com;
+    document.getElementById("puesto").value = empleado.puesto;
+    document.getElementById("horario_entrada").value = empleado.horario_entrada;
+    document.getElementById("horario_salida").value = empleado.horario_salida;
+    document.getElementById("sueldo").value = empleado.sueldo;
+    document.getElementById("comisiones").value = empleado.comisiones;
+    document.getElementById("rfc").value = empleado.rfc;
+    document.getElementById("cedula").value = empleado.cedula;
+    document.getElementById("direccion").value = empleado.direccion;
+    document.getElementById("telefono").value = empleado.telefono;
+    document.getElementById("disponibilidad").value = empleado.disponibilidad;
+
+    document.getElementById("btnFormulario").innerText = "Guardar Cambios del Empleado";
+    document.getElementById("nombre_com").focus();
+}
+
+async function eliminarEmpleado(idMongo) {
+    if (!confirm("¿Seguro que deseas eliminar a este miembro del personal?")) return;
+
+    try {
+        const respuesta = await fetch(`/api/formulariopersonal/${idMongo}`, {
+            method: 'DELETE'
+        });
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok) {
+            document.getElementById("buscarPersonal").value = "";
+            cargarPersonal();
+            alert("🗑️ " + resultado.mensaje);
+        } else {
+            alert("❌ No se pudo eliminar: " + resultado.error);
+        }
+    } catch (error) {
+        alert("Error de conexión al intentar eliminar");
+    }
+}
+
+function limpiarFormulario() {
+    document.getElementById("id_mongo_edicion").value = "";
+    document.getElementById("formularioPersonal").reset();
+    document.getElementById("btnFormulario").innerText = "Dar de alta nuevo personal";
+}
+</script>
+</body>
+</html>
